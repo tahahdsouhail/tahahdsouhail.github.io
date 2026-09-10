@@ -73,7 +73,39 @@
               '78%': { opacity: '1' },
               '78.2%': { opacity: '0.65' },
               '78.4%': { opacity: '1' },
+            },
+            blobMorph: {
+              '0%':   { borderRadius: '60% 40% 54% 46% / 52% 48% 60% 40%' },
+              '25%':  { borderRadius: '42% 58% 46% 54% / 60% 44% 56% 40%' },
+              '50%':  { borderRadius: '55% 45% 40% 60% / 40% 58% 42% 60%' },
+              '75%':  { borderRadius: '44% 56% 60% 40% / 55% 42% 58% 45%' },
+              '100%': { borderRadius: '60% 40% 54% 46% / 52% 48% 60% 40%' },
+            },
+            portalTear: {
+              '0%':   { transform: 'scale(1) rotate(0deg)', filter: 'hue-rotate(0deg) brightness(1)' },
+              '15%':  { transform: 'scale(1.08) rotate(-2deg)', filter: 'hue-rotate(90deg) brightness(2.5) saturate(3)' },
+              '30%':  { transform: 'scale(0.93) rotate(3deg) skewX(-4deg)', filter: 'hue-rotate(180deg) brightness(0.4) contrast(3)' },
+              '50%':  { transform: 'scale(1.12) rotate(-1deg) skewX(3deg)', filter: 'hue-rotate(270deg) brightness(3) saturate(5)' },
+              '70%':  { transform: 'scale(0.96) rotate(2deg)', filter: 'hue-rotate(320deg) brightness(1.5)' },
+              '85%':  { transform: 'scale(1.04) rotate(-1deg)', filter: 'hue-rotate(360deg) brightness(1.2)' },
+              '100%': { transform: 'scale(1) rotate(0deg)', filter: 'hue-rotate(0deg) brightness(1)' },
+            },
+            portalFlash: {
+              '0%':   { opacity: '0', transform: 'scale(0.6)' },
+              '40%':  { opacity: '1', transform: 'scale(1.08)' },
+              '70%':  { opacity: '0.7', transform: 'scale(0.97)' },
+              '100%': { opacity: '1', transform: 'scale(1)' },
+            },
+            warpRipple: {
+              '0%':   { transform: 'scale(0.8)', opacity: '1', borderWidth: '3px' },
+              '100%': { transform: 'scale(1.6)', opacity: '0', borderWidth: '1px' },
             }
+          },
+          animation: {
+            'blob-morph': 'blobMorph 8s ease-in-out infinite',
+            'portal-tear': 'portalTear 0.75s ease-in-out forwards',
+            'portal-flash': 'portalFlash 0.6s ease-out forwards',
+            'warp-ripple': 'warpRipple 0.8s ease-out forwards',
           }
         }
       }
@@ -167,6 +199,95 @@
       .animate-flicker {
         animation: none !important;
       }
+    }
+
+    /* =====================================================
+       PORTAL BLOB SHAPE — Organic Rick & Morty portal tear
+       Not a perfect circle. Breathing, alive, unstable.
+    ===================================================== */
+
+    /* The blob container clips the photo to the organic shape */
+    .portal-blob {
+      border-radius: 60% 40% 54% 46% / 52% 48% 60% 40%;
+      animation: blobMorph 8s ease-in-out infinite;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Inner border that follows the blob shape */
+    .portal-blob-border {
+      border-radius: 60% 40% 54% 46% / 52% 48% 60% 40%;
+      animation: blobMorph 8s ease-in-out infinite;
+    }
+
+    /* Glowing blob aura */
+    .portal-blob-aura {
+      border-radius: 60% 40% 54% 46% / 52% 48% 60% 40%;
+      animation: blobMorph 8s ease-in-out infinite, portalPulse 4.5s ease-in-out infinite;
+      filter: blur(18px);
+    }
+
+    /* Photo toggle — both images stacked, JS swaps visibility via class */
+    .photo-slot {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 8%;
+      transition: opacity 0.1s ease;
+    }
+
+    /* When portal is tearing open, run warp animation on the blob wrapper */
+    .portal-tearing {
+      animation: portalTear 0.75s ease-in-out forwards !important;
+    }
+
+    /* The photo that just faded in gets the flash-in treatment */
+    .photo-flash-in {
+      animation: portalFlash 0.6s ease-out forwards;
+    }
+
+    /* Ripple rings that burst out on click */
+    .warp-ripple-ring {
+      position: absolute;
+      inset: -8px;
+      border-radius: 60% 40% 54% 46% / 52% 48% 60% 40%;
+      border: 2px solid #39FF14;
+      animation: warpRipple 0.9s ease-out forwards;
+      pointer-events: none;
+    }
+    .warp-ripple-ring.delay-1 { animation-delay: 0.12s; }
+    .warp-ripple-ring.delay-2 { animation-delay: 0.24s; }
+
+    /* Dimensional static overlay flash on photo switch */
+    .portal-static-flash {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(57,255,20,0.25) 2px,
+        rgba(57,255,20,0.25) 4px
+      );
+      animation: portalFlash 0.5s ease-out forwards;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Cursor hint on the portal */
+    .portal-clickable {
+      cursor: pointer;
+    }
+    .portal-clickable:hover .portal-hint {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .portal-hint {
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
   </style>
 </head>
@@ -354,57 +475,85 @@
           </div>
         </div>
 
-        <!-- Right Hero Visual: Portal & Headshot Slot (5 cols) -->
-        <div class="lg:col-span-5 flex justify-center items-center relative py-4 overflow-hidden">
-          
-          <!-- Outer Portal Ring Complex (Rick & Morty Interdimensional Portal Aesthetic) -->
-          <div class="relative w-64 h-64 sm:w-80 sm:h-80 md:w-92 md:h-92 flex items-center justify-center">
-            
-            <!-- Animated Swirling Radial Portal Aura (Toxic Green Fluid Energy) -->
-            <div class="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_center,rgba(57,255,20,0.5)_0%,rgba(57,255,20,0.2)_45%,transparent_72%)] animate-portal-pulse pointer-events-none" aria-hidden="true"></div>
+        <!-- Right Hero Visual: Portal Blob (organic interdimensional tear) -->
+        <div class="lg:col-span-5 flex justify-center items-center relative py-8 overflow-visible">
 
-            <!-- Interdimensional Vortex Ring 1 -->
-            <div class="absolute -inset-2 sm:-inset-3 rounded-full border border-dashed border-toxic/40 animate-portal-spin pointer-events-none" aria-hidden="true"></div>
-            
-            <!-- Interdimensional Vortex Ring 2 (reverse spin) -->
-            <div class="absolute -inset-4 sm:-inset-6 rounded-full border border-toxic/25 animate-portal-spin-reverse pointer-events-none" style="border-width: 1.5px; border-style: double;" aria-hidden="true"></div>
-
-            <!-- Radar / Diagnostic Reticle -->
-            <div class="absolute -inset-6 sm:-inset-8 rounded-full border border-toxic/10 animate-radar-sweep pointer-events-none" aria-hidden="true">
-              <div class="w-2 h-2 rounded-full bg-toxic shadow-[0_0_8px_#39FF14] absolute -top-1 left-1/2 -translate-x-1/2"></div>
-            </div>
-
-            <!-- Portal Frame Container -->
-            <div class="relative w-56 h-56 sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-full p-2 bg-gradient-to-tr from-void via-toxic/30 to-toxic/80 shadow-toxic-portal border-2 border-toxic z-10 overflow-hidden">
-              
-              <!-- Real Headshot with Fallback SVG -->
-              <!-- TODO: replace with real headshot at /assets/taha-headshot.jpg -->
-              <img 
-                src="assets/taha-headshot.jpg" 
-                alt="Taha Souhail Haddaoui - Automation & Control Engineer" 
-                class="w-full h-full object-cover rounded-full filter contrast-105 brightness-95 transition-all duration-300"
-                style="object-position: center 4%;"
-                onerror="this.style.display='none'; document.getElementById('portal-svg-fallback').style.display='flex';"
-              />
-
-              <!-- Fallback pure SVG avatar if image is missing -->
-              <div id="portal-svg-fallback" class="hidden w-full h-full rounded-full bg-void-panel flex-col items-center justify-center text-center p-4 border border-toxic/30 font-mono">
-                <svg class="w-16 h-16 text-toxic animate-pulse mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                </svg>
-                <span class="text-xs text-toxic font-bold">[TAHA_SOUHAIL]</span>
-                <span class="text-[10px] text-bone-dark mt-1">/assets/taha-headshot.jpg</span>
-              </div>
-
-              <!-- CRT scanline overlay inside headshot frame -->
-              <div class="absolute inset-0 rounded-full crt-overlay opacity-30 pointer-events-none" aria-hidden="true"></div>
-            </div>
-
-            <!-- Portal Dimension Coordinates Badge -->
-            <div class="absolute -bottom-2 z-20 bg-void border border-toxic/50 text-toxic font-mono text-[10px] px-3 py-0.5 rounded-full shadow-toxic-sm">
-              COORDS: [35.6987&deg; N, 0.6349&deg; W] // <span id="portal-dimension-chip">C-137</span>
-            </div>
+          <!-- Ambient radial glow behind portal -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+            <div class="w-72 h-72 sm:w-96 sm:h-96 portal-blob-aura bg-[radial-gradient(ellipse_at_center,rgba(57,255,20,0.45)_0%,rgba(57,255,20,0.1)_50%,transparent_75%)]"></div>
           </div>
+
+          <!-- Outer vortex spinning ring 1 — blob-shaped -->
+          <div class="absolute inset-[-18px] sm:inset-[-24px] portal-blob-border border border-dashed border-toxic/35 animate-portal-spin pointer-events-none" aria-hidden="true"></div>
+
+          <!-- Outer vortex ring 2 (reverse, double border) -->
+          <div class="absolute inset-[-34px] sm:inset-[-44px] portal-blob-border border border-toxic/20 animate-portal-spin-reverse pointer-events-none" style="border-width:1.5px;border-style:double;" aria-hidden="true"></div>
+
+          <!-- Radar dot sweeping ring -->
+          <div class="absolute inset-[-50px] sm:inset-[-62px] portal-blob-border border border-toxic/10 animate-radar-sweep pointer-events-none" aria-hidden="true">
+            <div class="w-2 h-2 rounded-full bg-toxic shadow-[0_0_8px_#39FF14] absolute -top-1 left-1/2 -translate-x-1/2"></div>
+          </div>
+
+          <!-- =====================================================
+               MAIN PORTAL BLOB — click to rip open the dimension
+          ===================================================== -->
+          <div
+            id="portal-wrapper"
+            class="relative w-60 h-60 sm:w-72 sm:h-72 md:w-80 md:h-80 portal-clickable z-10 select-none"
+            role="button"
+            tabindex="0"
+            aria-label="Click to open Rick &amp; Morty dimension portal"
+            title="Rip open the portal"
+          >
+            <!-- Glowing portal border blob -->
+            <div class="absolute inset-0 portal-blob-border"
+                 style="background: linear-gradient(135deg, rgba(57,255,20,0.85) 0%, rgba(20,180,10,0.6) 40%, rgba(57,255,20,0.9) 80%); padding: 3px;">
+              
+              <!-- Inner portal blob content -->
+              <div id="portal-blob-inner" class="portal-blob w-full h-full bg-void-panel shadow-toxic-portal relative" style="box-shadow: 0 0 30px rgba(57,255,20,0.5), inset 0 0 20px rgba(57,255,20,0.2);">
+
+                <!-- PHOTO 1: Real photo (shown by default) -->
+                <img
+                  id="photo-real"
+                  src="assets/taha-real.jpg"
+                  alt="Taha Souhail Haddaoui at Tosyali Algérie steel plant"
+                  class="photo-slot filter contrast-105 brightness-90"
+                  style="object-position: center 10%;"
+                />
+
+                <!-- PHOTO 2: Rick & Morty illustration (hidden by default) -->
+                <img
+                  id="photo-rm"
+                  src="assets/taha-headshot.jpg"
+                  alt="Taha Haddaoui — Rick &amp; Morty Dimension C-137 Illustration"
+                  class="photo-slot filter contrast-110 brightness-95"
+                  style="opacity: 0; object-position: center 4%;"
+                />
+
+                <!-- CRT scanlines inside portal -->
+                <div class="absolute inset-0 crt-overlay opacity-25 pointer-events-none" aria-hidden="true"></div>
+
+                <!-- Hover instruction hint overlay -->
+                <div class="portal-hint absolute inset-0 flex items-end justify-center pb-5 z-10 pointer-events-none">
+                  <span id="portal-hint-text" class="bg-void/85 border border-toxic/50 text-toxic font-mono text-[10px] px-3 py-1 rounded-full shadow-toxic-sm tracking-wider">
+                    [ CLICK TO TEAR DIMENSION ]
+                  </span>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Ripple rings container (rings injected here by JS on click) -->
+            <div id="portal-ripples" class="absolute inset-0 pointer-events-none z-20" aria-hidden="true"></div>
+
+          </div>
+          <!-- END PORTAL BLOB -->
+
+          <!-- Portal Dimension Coordinates Badge -->
+          <div class="absolute -bottom-1 z-20 bg-void border border-toxic/50 text-toxic font-mono text-[10px] px-3 py-0.5 rounded-full shadow-toxic-sm">
+            COORDS: [35.6987&deg; N, 0.6349&deg; W] // <span id="portal-dimension-chip">C-137</span>
+          </div>
+
         </div>
 
       </div>
@@ -1095,6 +1244,103 @@
           if (portalDimChip) portalDimChip.textContent = current;
         });
       }
+
+      // 4. Portal Photo Toggle — click to rip open the dimension
+      const portalWrapper = document.getElementById('portal-wrapper');
+      const portalBlobInner = document.getElementById('portal-blob-inner');
+      const photoReal = document.getElementById('photo-real');
+      const photoRM = document.getElementById('photo-rm');
+      const portalRipples = document.getElementById('portal-ripples');
+      const portalHintText = document.getElementById('portal-hint-text');
+
+      let showingReal = true; // default: real photo visible
+      let isAnimating = false;
+
+      const RM_DIMS = ["C-137", "J19ζ7", "Dimension 35-C", "Cronenberg Reality", "Parmeesian Dimension"];
+      const REAL_DIM = "Oran, DZ (This one)";
+
+      function spawnRipples() {
+        if (!portalRipples) return;
+        portalRipples.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+          const ring = document.createElement('div');
+          ring.className = 'warp-ripple-ring' + (i > 0 ? ' delay-' + i : '');
+          portalRipples.appendChild(ring);
+          // Clean up after animation ends
+          ring.addEventListener('animationend', () => ring.remove(), { once: true });
+        }
+      }
+
+      function spawnStaticFlash() {
+        if (!portalBlobInner) return;
+        const flash = document.createElement('div');
+        flash.className = 'portal-static-flash';
+        portalBlobInner.appendChild(flash);
+        flash.addEventListener('animationend', () => flash.remove(), { once: true });
+      }
+
+      function togglePortal() {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        // Trigger warp tear animation on the wrapper
+        portalWrapper.classList.add('portal-tearing');
+
+        // Spawn ripple rings immediately
+        spawnRipples();
+
+        // At animation midpoint (350ms), swap photos + static flash
+        setTimeout(() => {
+          spawnStaticFlash();
+          if (showingReal) {
+            // Switch to Rick & Morty
+            photoReal.style.opacity = '0';
+            photoRM.style.opacity = '1';
+            photoRM.classList.add('photo-flash-in');
+            photoRM.addEventListener('animationend', () => photoRM.classList.remove('photo-flash-in'), { once: true });
+            if (portalHintText) portalHintText.textContent = '[ RETURN TO THIS DIMENSION ]';
+            // Pick a random R&M dimension label
+            const rmDim = RM_DIMS[Math.floor(Math.random() * RM_DIMS.length)];
+            if (portalDimChip) portalDimChip.textContent = rmDim;
+            if (navDimTag) navDimTag.textContent = rmDim;
+            if (dimLabel) dimLabel.textContent = `DIMENSION ${rmDim}`;
+          } else {
+            // Switch back to real photo
+            photoRM.style.opacity = '0';
+            photoReal.style.opacity = '1';
+            photoReal.classList.add('photo-flash-in');
+            photoReal.addEventListener('animationend', () => photoReal.classList.remove('photo-flash-in'), { once: true });
+            if (portalHintText) portalHintText.textContent = '[ CLICK TO TEAR DIMENSION ]';
+            if (portalDimChip) portalDimChip.textContent = 'C-137';
+            if (navDimTag) navDimTag.textContent = 'C-137';
+            if (dimLabel) dimLabel.textContent = 'DIMENSION C-137';
+          }
+          showingReal = !showingReal;
+        }, 350);
+
+        // Clean up warp class after animation
+        portalWrapper.addEventListener('animationend', () => {
+          portalWrapper.classList.remove('portal-tearing');
+          isAnimating = false;
+        }, { once: true });
+
+        // Fallback safety timeout
+        setTimeout(() => {
+          portalWrapper.classList.remove('portal-tearing');
+          isAnimating = false;
+        }, 900);
+      }
+
+      if (portalWrapper) {
+        portalWrapper.addEventListener('click', togglePortal);
+        portalWrapper.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            togglePortal();
+          }
+        });
+      }
+
     });
   </script>
 </body>
