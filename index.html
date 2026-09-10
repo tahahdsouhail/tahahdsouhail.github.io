@@ -47,6 +47,9 @@
             'portal-pulse': 'portalPulse 4.5s ease-in-out infinite',
             'radar-sweep': 'radarSweep 8s linear infinite',
             'flicker': 'flicker 6s infinite',
+            'blob-morph': 'blobMorph 8s ease-in-out infinite',
+            'warp-ripple': 'warpRipple 0.85s cubic-bezier(0.2,0.8,0.4,1) forwards',
+            'portal-burst': 'portalBurst 0.6s cubic-bezier(0.2,0.8,0.4,1) forwards',
           },
           keyframes: {
             portalSpin: {
@@ -81,31 +84,16 @@
               '75%':  { borderRadius: '44% 56% 60% 40% / 55% 42% 58% 45%' },
               '100%': { borderRadius: '60% 40% 54% 46% / 52% 48% 60% 40%' },
             },
-            portalTear: {
-              '0%':   { transform: 'scale(1) rotate(0deg)', filter: 'hue-rotate(0deg) brightness(1)' },
-              '15%':  { transform: 'scale(1.08) rotate(-2deg)', filter: 'hue-rotate(90deg) brightness(2.5) saturate(3)' },
-              '30%':  { transform: 'scale(0.93) rotate(3deg) skewX(-4deg)', filter: 'hue-rotate(180deg) brightness(0.4) contrast(3)' },
-              '50%':  { transform: 'scale(1.12) rotate(-1deg) skewX(3deg)', filter: 'hue-rotate(270deg) brightness(3) saturate(5)' },
-              '70%':  { transform: 'scale(0.96) rotate(2deg)', filter: 'hue-rotate(320deg) brightness(1.5)' },
-              '85%':  { transform: 'scale(1.04) rotate(-1deg)', filter: 'hue-rotate(360deg) brightness(1.2)' },
-              '100%': { transform: 'scale(1) rotate(0deg)', filter: 'hue-rotate(0deg) brightness(1)' },
-            },
-            portalFlash: {
-              '0%':   { opacity: '0', transform: 'scale(0.6)' },
-              '40%':  { opacity: '1', transform: 'scale(1.08)' },
-              '70%':  { opacity: '0.7', transform: 'scale(0.97)' },
-              '100%': { opacity: '1', transform: 'scale(1)' },
-            },
             warpRipple: {
-              '0%':   { transform: 'scale(0.8)', opacity: '1', borderWidth: '3px' },
-              '100%': { transform: 'scale(1.6)', opacity: '0', borderWidth: '1px' },
-            }
-          },
-          animation: {
-            'blob-morph': 'blobMorph 8s ease-in-out infinite',
-            'portal-tear': 'portalTear 0.75s ease-in-out forwards',
-            'portal-flash': 'portalFlash 0.6s ease-out forwards',
-            'warp-ripple': 'warpRipple 0.8s ease-out forwards',
+              '0%':   { transform: 'scale(1)', opacity: '0.9' },
+              '100%': { transform: 'scale(1.75)', opacity: '0' },
+            },
+            portalBurst: {
+              '0%':   { transform: 'scale(1)', boxShadow: '0 0 30px rgba(57,255,20,0.5), inset 0 0 20px rgba(57,255,20,0.2)' },
+              '25%':  { transform: 'scale(1.06)', boxShadow: '0 0 60px rgba(57,255,20,0.9), inset 0 0 40px rgba(57,255,20,0.5)' },
+              '55%':  { transform: 'scale(0.97)', boxShadow: '0 0 45px rgba(57,255,20,0.7), inset 0 0 30px rgba(57,255,20,0.35)' },
+              '100%': { transform: 'scale(1)', boxShadow: '0 0 30px rgba(57,255,20,0.5), inset 0 0 20px rgba(57,255,20,0.2)' },
+            },
           }
         }
       }
@@ -227,7 +215,7 @@
       filter: blur(18px);
     }
 
-    /* Photo toggle — both images stacked, JS swaps visibility via class */
+    /* Photos cross-fade smoothly — no filter distortion */
     .photo-slot {
       position: absolute;
       inset: 0;
@@ -235,46 +223,27 @@
       height: 100%;
       object-fit: cover;
       object-position: center 8%;
-      transition: opacity 0.1s ease;
+      transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity;
     }
 
-    /* When portal is tearing open, run warp animation on the blob wrapper */
-    .portal-tearing {
-      animation: portalTear 0.75s ease-in-out forwards !important;
+    /* On click: the blob BORDER element gets the burst glow pulse */
+    .portal-bursting {
+      animation: portalBurst 0.6s cubic-bezier(0.2, 0.8, 0.4, 1) forwards !important;
     }
 
-    /* The photo that just faded in gets the flash-in treatment */
-    .photo-flash-in {
-      animation: portalFlash 0.6s ease-out forwards;
-    }
-
-    /* Ripple rings that burst out on click */
+    /* Ripple rings that expand from the blob shape and fade out */
     .warp-ripple-ring {
       position: absolute;
-      inset: -8px;
+      inset: 0;
       border-radius: 60% 40% 54% 46% / 52% 48% 60% 40%;
       border: 2px solid #39FF14;
-      animation: warpRipple 0.9s ease-out forwards;
+      animation: warpRipple 0.85s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
       pointer-events: none;
+      opacity: 0.9;
     }
-    .warp-ripple-ring.delay-1 { animation-delay: 0.12s; }
-    .warp-ripple-ring.delay-2 { animation-delay: 0.24s; }
-
-    /* Dimensional static overlay flash on photo switch */
-    .portal-static-flash {
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(57,255,20,0.25) 2px,
-        rgba(57,255,20,0.25) 4px
-      );
-      animation: portalFlash 0.5s ease-out forwards;
-      pointer-events: none;
-      z-index: 20;
-    }
+    .warp-ripple-ring.delay-1 { animation-delay: 0.15s; opacity: 0.65; }
+    .warp-ripple-ring.delay-2 { animation-delay: 0.30s; opacity: 0.4; }
 
     /* Cursor hint on the portal */
     .portal-clickable {
@@ -1247,17 +1216,17 @@
 
       // 4. Portal Photo Toggle — click to rip open the dimension
       const portalWrapper = document.getElementById('portal-wrapper');
-      const portalBlobInner = document.getElementById('portal-blob-inner');
       const photoReal = document.getElementById('photo-real');
       const photoRM = document.getElementById('photo-rm');
       const portalRipples = document.getElementById('portal-ripples');
       const portalHintText = document.getElementById('portal-hint-text');
+      // Grab the blob border element for the burst glow (NOT the whole wrapper)
+      const portalBlobBorder = portalWrapper ? portalWrapper.querySelector('.portal-blob-border') : null;
 
       let showingReal = true; // default: real photo visible
       let isAnimating = false;
 
-      const RM_DIMS = ["C-137", "J19ζ7", "Dimension 35-C", "Cronenberg Reality", "Parmeesian Dimension"];
-      const REAL_DIM = "Oran, DZ (This one)";
+      const RM_DIMS = ['C-137', 'J19ζ7', 'Dimension 35-C', 'Cronenberg Reality', 'Parmeesian Dimension'];
 
       function spawnRipples() {
         if (!portalRipples) return;
@@ -1266,69 +1235,46 @@
           const ring = document.createElement('div');
           ring.className = 'warp-ripple-ring' + (i > 0 ? ' delay-' + i : '');
           portalRipples.appendChild(ring);
-          // Clean up after animation ends
           ring.addEventListener('animationend', () => ring.remove(), { once: true });
         }
-      }
-
-      function spawnStaticFlash() {
-        if (!portalBlobInner) return;
-        const flash = document.createElement('div');
-        flash.className = 'portal-static-flash';
-        portalBlobInner.appendChild(flash);
-        flash.addEventListener('animationend', () => flash.remove(), { once: true });
       }
 
       function togglePortal() {
         if (isAnimating) return;
         isAnimating = true;
 
-        // Trigger warp tear animation on the wrapper
-        portalWrapper.classList.add('portal-tearing');
-
-        // Spawn ripple rings immediately
+        // 1. Ripple rings burst out immediately
         spawnRipples();
 
-        // At animation midpoint (350ms), swap photos + static flash
-        setTimeout(() => {
-          spawnStaticFlash();
-          if (showingReal) {
-            // Switch to Rick & Morty
-            photoReal.style.opacity = '0';
-            photoRM.style.opacity = '1';
-            photoRM.classList.add('photo-flash-in');
-            photoRM.addEventListener('animationend', () => photoRM.classList.remove('photo-flash-in'), { once: true });
-            if (portalHintText) portalHintText.textContent = '[ RETURN TO THIS DIMENSION ]';
-            // Pick a random R&M dimension label
-            const rmDim = RM_DIMS[Math.floor(Math.random() * RM_DIMS.length)];
-            if (portalDimChip) portalDimChip.textContent = rmDim;
-            if (navDimTag) navDimTag.textContent = rmDim;
-            if (dimLabel) dimLabel.textContent = `DIMENSION ${rmDim}`;
-          } else {
-            // Switch back to real photo
-            photoRM.style.opacity = '0';
-            photoReal.style.opacity = '1';
-            photoReal.classList.add('photo-flash-in');
-            photoReal.addEventListener('animationend', () => photoReal.classList.remove('photo-flash-in'), { once: true });
-            if (portalHintText) portalHintText.textContent = '[ CLICK TO TEAR DIMENSION ]';
-            if (portalDimChip) portalDimChip.textContent = 'C-137';
-            if (navDimTag) navDimTag.textContent = 'C-137';
-            if (dimLabel) dimLabel.textContent = 'DIMENSION C-137';
-          }
-          showingReal = !showingReal;
-        }, 350);
+        // 2. Glow burst on the blob border (subtle — not distorting)
+        if (portalBlobBorder) {
+          portalBlobBorder.classList.add('portal-bursting');
+          portalBlobBorder.addEventListener('animationend', () => {
+            portalBlobBorder.classList.remove('portal-bursting');
+          }, { once: true });
+        }
 
-        // Clean up warp class after animation
-        portalWrapper.addEventListener('animationend', () => {
-          portalWrapper.classList.remove('portal-tearing');
-          isAnimating = false;
-        }, { once: true });
+        // 3. Cross-fade photos smoothly (CSS transition handles it)
+        if (showingReal) {
+          photoReal.style.opacity = '0';
+          photoRM.style.opacity = '1';
+          if (portalHintText) portalHintText.textContent = '[ RETURN TO THIS DIMENSION ]';
+          const rmDim = RM_DIMS[Math.floor(Math.random() * RM_DIMS.length)];
+          if (portalDimChip) portalDimChip.textContent = rmDim;
+          if (navDimTag) navDimTag.textContent = rmDim;
+          if (dimLabel) dimLabel.textContent = 'DIMENSION ' + rmDim;
+        } else {
+          photoRM.style.opacity = '0';
+          photoReal.style.opacity = '1';
+          if (portalHintText) portalHintText.textContent = '[ CLICK TO TEAR DIMENSION ]';
+          if (portalDimChip) portalDimChip.textContent = 'C-137';
+          if (navDimTag) navDimTag.textContent = 'C-137';
+          if (dimLabel) dimLabel.textContent = 'DIMENSION C-137';
+        }
+        showingReal = !showingReal;
 
-        // Fallback safety timeout
-        setTimeout(() => {
-          portalWrapper.classList.remove('portal-tearing');
-          isAnimating = false;
-        }, 900);
+        // 4. Unlock after cross-fade completes (match 0.45s CSS transition)
+        setTimeout(() => { isAnimating = false; }, 600);
       }
 
       if (portalWrapper) {
